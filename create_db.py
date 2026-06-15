@@ -1,9 +1,12 @@
 import sqlite3
+import os
 
-conn = sqlite3.connect("database.db")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "database.db")
+
+conn = sqlite3.connect(DB_PATH)
 c = conn.cursor()
 
-# Users table
 c.execute("""
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -15,7 +18,6 @@ CREATE TABLE IF NOT EXISTS users (
 )
 """)
 
-# Topics table
 c.execute("""
 CREATE TABLE IF NOT EXISTS topics (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -26,7 +28,6 @@ CREATE TABLE IF NOT EXISTS topics (
 )
 """)
 
-# Test Results table
 c.execute("""
 CREATE TABLE IF NOT EXISTS test_results (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
