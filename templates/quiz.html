@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <title>Quiz - {{ topic }} | TopicTutor</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='quiz.css') }}">
+</head>
+<body>
+
+<div class="ruled-bg" aria-hidden="true"></div>
+
+<form action="/submit_test" method="POST" id="quizForm">
+    <div id="hiddenInputs"></div>
+</form>
+
+<!-- Topbar -->
+<div class="topbar">
+    <div class="topbar-left">
+        <div class="brand">📚 TopicTutor</div>
+        <div class="topic-pill">
+            <span class="topic-name">{{ topic }}</span>
+            <span class="topic-sep">·</span>
+            <span class="topic-diff">{{ difficulty }}</span>
+            <span class="topic-sep">·</span>
+            <span class="topic-count">{{ questions|length }} Qs</span>
+        </div>
+    </div>
+    <div class="topbar-right">
+        <div class="global-timer" id="globalTimer">⏱ {{ '%d:%02d'|format((timer_minutes|int), 0) }}:00</div>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+            <span id="toggleIcon">🌙</span>
+        </button>
+    </div>
+</div>
+
+<!-- Progress bar -->
+<div class="progress-wrap">
+    <div class="progress-meta">
+        <span id="progressLabel">Question 1 of {{ questions|length }}</span>
+        <span id="answeredLabel">0 answered</span>
+    </div>
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="q-dots" id="qDots">
+        {% for q in questions %}
+        <div class="q-dot {% if loop.index == 1 %}current{% endif %}" id="dot{{ loop.index0 }}"></div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Card -->
+<div class="book-scene">
+    <div class="card" id="questionCard">
+        <div class="spine" id="spine"></div>
+
+        <div class="card-header">
+            <div class="q-badge-wrap">
+                <span class="q-label" id="qLabel">Question 1</span>
+                <span class="category-badge" id="qCategory">General</span>
+            </div>
+            <div class="q-timer" id="qTimer">⏰ 0s</div>
+        </div>
+
+        <div class="card-body">
+            <div class="question-text" id="qText">Loading…</div>
+            <div id="optionsWrap"></div>
+        </div>
+
+        <div class="card-footer" id="cardFooter">
+            <button type="button" class="btn-skip" onclick="skipQuestion()">Skip →</button>
+            <button type="button" class="btn-next" id="nextBtn" onclick="nextQuestion()">Next →</button>
+        </div>
+    </div>
+</div>
+
+<script>
+var questionsData = [
+    {% for q in questions %}
+    {
+        index: {{ loop.index0 }},
+        num: {{ loop.index }},
+        question: {{ q.question | tojson }},
+        category: {{ q.category | tojson }},
+        options: {
+            {% for key, val in q.options.items() %}
+            "{{ key }}": {{ val | tojson }}{% if not loop.last %},{% endif %}
+            {% endfor %}
+        }
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+var totalQuestions = questionsData.length;
+var timerMinutes = {{ timer_minutes }};
+</script>
+
+<script src="{{ url_for('static', filename='quiz.js') }}"></script>
+</body>
+</html>

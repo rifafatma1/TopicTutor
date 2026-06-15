@@ -1,0 +1,413 @@
+/* =============================================
+   TOPICTUTOR — REGISTER PAGE (Notebook Theme)
+   ============================================= */
+
+/* --- Google Fonts fallback stack --- */
+@import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@400;600;700;800&display=swap');
+
+/* ---- TOKENS ---- */
+:root {
+    --page-bg:       #EEF2F7;
+    --paper:         #FDF8EE;
+    --paper-line:    #C9D9F0;
+    --margin-red:    #E05252;
+    --ink:           #1A1A3E;
+    --ink-light:     #5C5C5C;
+    --ink-faint:     #9AA4B8;
+    --accent:        #3A7BD5;
+    --accent-hover:  #2B5FAA;
+    --green-pen:     #2E8B57;
+    --ring-color:    #8B98A8;
+    --shadow:        rgba(26, 26, 62, 0.12);
+    --input-bg:      rgba(255,255,255,0.7);
+    --input-border:  #C9D9F0;
+    --input-focus:   #3A7BD5;
+    --error-bg:      #FFF0F0;
+    --error-border:  #E05252;
+    --error-text:    #C0392B;
+    --toggle-bg:     #1E2D2F;
+    --toggle-text:   #ffffff;
+}
+
+[data-theme="dark"] {
+    --page-bg:       #1B2426;
+    --paper:         #1E2D2F;
+    --paper-line:    rgba(200,220,210,0.08);
+    --margin-red:    #E05252;
+    --ink:           #E8EDE8;
+    --ink-light:     #A8B8A8;
+    --ink-faint:     #6A7A6A;
+    --accent:        #5DADE2;
+    --accent-hover:  #3498DB;
+    --green-pen:     #58D68D;
+    --ring-color:    #4A5A58;
+    --shadow:        rgba(0,0,0,0.4);
+    --input-bg:      rgba(255,255,255,0.06);
+    --input-border:  rgba(200,220,210,0.15);
+    --input-focus:   #5DADE2;
+    --error-bg:      rgba(224,82,82,0.1);
+    --error-border:  #E05252;
+    --error-text:    #F1948A;
+    --toggle-bg:     #FDF8EE;
+    --toggle-text:   #1A1A3E;
+}
+
+/* ---- RESET ---- */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Nunito', 'Segoe UI', sans-serif;
+    background-color: var(--page-bg);
+    background-image:
+        radial-gradient(ellipse at 20% 30%, rgba(58,123,213,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 70%, rgba(46,139,87,0.05) 0%, transparent 60%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    transition: background-color 0.4s ease;
+}
+
+/* ---- THEME TOGGLE BUTTON ---- */
+.theme-toggle {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--toggle-bg);
+    color: var(--toggle-text);
+    border: none;
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 10px var(--shadow);
+    transition: all 0.3s ease;
+    letter-spacing: 0.3px;
+}
+.theme-toggle:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px var(--shadow);
+}
+.toggle-icon { font-size: 1rem; }
+
+/* ---- PAGE WRAPPER (holds spiral + card side-by-side) ---- */
+.page-wrapper {
+    display: flex;
+    align-items: stretch;
+    filter: drop-shadow(0 8px 32px var(--shadow));
+    animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- SPIRAL BINDING ---- */
+.spiral {
+    width: 36px;
+    background: var(--ring-color);
+    border-radius: 12px 0 0 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    padding: 18px 0;
+    gap: 0;
+    background: linear-gradient(180deg, #6A7A88 0%, #8B98A8 50%, #6A7A88 100%);
+    flex-shrink: 0;
+}
+
+[data-theme="dark"] .spiral {
+    background: linear-gradient(180deg, #2A3A3E 0%, #3A4A4E 50%, #2A3A3E 100%);
+}
+
+.ring {
+    width: 26px;
+    height: 20px;
+    border: 3px solid #4A5A68;
+    border-radius: 50%;
+    background: var(--page-bg);
+    position: relative;
+    flex-shrink: 0;
+}
+
+[data-theme="dark"] .ring {
+    border-color: #1B2426;
+    background: #1B2426;
+}
+
+.ring::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+}
+
+/* ---- NOTEBOOK CARD ---- */
+.notebook-card {
+    position: relative;
+    background: var(--paper);
+    width: 400px;
+    border-radius: 0 16px 16px 0;
+    overflow: hidden;
+    transition: background 0.4s ease;
+}
+
+/* Ruled horizontal lines — pure CSS */
+.ruled-lines {
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 31px,
+        var(--paper-line) 31px,
+        var(--paper-line) 32px
+    );
+    background-position: 0 56px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Red left margin line */
+.margin-line {
+    position: absolute;
+    left: 52px;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: var(--margin-red);
+    opacity: 0.5;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* ---- CARD CONTENT ---- */
+.card-content {
+    position: relative;
+    z-index: 2;
+    padding: 36px 36px 32px 64px;
+}
+
+/* ---- LOGO ---- */
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+}
+
+.logo-icon {
+    font-size: 2rem;
+    animation: wobble 3s ease-in-out infinite;
+}
+
+@keyframes wobble {
+    0%, 100% { transform: rotate(-4deg); }
+    50%       { transform: rotate(4deg); }
+}
+
+.logo-text {
+    font-family: 'Patrick Hand', cursive;
+    font-size: 2rem;
+    color: var(--ink);
+    letter-spacing: 0.5px;
+    transition: color 0.4s;
+}
+
+/* ---- SUBTITLE ---- */
+.subtitle {
+    font-family: 'Patrick Hand', cursive;
+    color: var(--ink-light);
+    font-size: 0.95rem;
+    margin-bottom: 14px;
+    transition: color 0.4s;
+}
+
+/* ---- SECTION LABEL ---- */
+.section-label {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--margin-red);
+    border-bottom: 2px solid var(--margin-red);
+    padding-bottom: 2px;
+    margin-bottom: 20px;
+}
+
+/* ---- ERROR NOTE ---- */
+.error-note {
+    background: var(--error-bg);
+    border-left: 3px solid var(--error-border);
+    color: var(--error-text);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+/* ---- FORM ---- */
+.register-form { display: flex; flex-direction: column; gap: 14px; }
+
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+
+label {
+    font-family: 'Patrick Hand', cursive;
+    font-size: 0.95rem;
+    color: var(--ink);
+    font-weight: 400;
+    letter-spacing: 0.3px;
+    transition: color 0.4s;
+}
+
+.input-wrap {
+    position: relative;
+}
+
+.field-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.95rem;
+    pointer-events: none;
+    z-index: 1;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+    width: 100%;
+    padding: 10px 12px 10px 36px;
+    background: var(--input-bg);
+    border: 1.5px solid var(--input-border);
+    border-radius: 6px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.93rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s, background 0.4s, color 0.4s;
+    /* Slight underline feel */
+    border-top-color: transparent;
+    border-left-color: transparent;
+    border-right-color: transparent;
+    border-radius: 0;
+    background: transparent;
+    border-bottom: 2px solid var(--input-border);
+    padding-left: 34px;
+}
+
+input::placeholder { color: var(--ink-faint); }
+
+input:focus {
+    border-bottom-color: var(--input-focus);
+    box-shadow: 0 2px 0 0 var(--input-focus);
+    background: transparent;
+}
+
+.hint {
+    font-family: 'Patrick Hand', cursive;
+    font-size: 0.82rem;
+    color: var(--ink-faint);
+    padding-left: 2px;
+    transition: color 0.4s;
+}
+
+/* ---- REGISTER BUTTON ---- */
+.btn-register {
+    margin-top: 6px;
+    padding: 12px;
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Patrick Hand', cursive;
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: background 0.25s, transform 0.2s, box-shadow 0.25s;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-register::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.18) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 0.4s ease;
+}
+
+.btn-register:hover::after { transform: translateX(100%); }
+
+.btn-register:hover {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(58,123,213,0.35);
+}
+
+[data-theme="dark"] .btn-register:hover {
+    box-shadow: 0 6px 20px rgba(93,173,226,0.35);
+}
+
+/* ---- FOOTER LINKS ---- */
+.footer-links {
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.88rem;
+    color: var(--ink-light);
+    transition: color 0.4s;
+}
+
+.footer-links a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 700;
+    transition: color 0.2s;
+}
+
+.footer-links a:hover { color: var(--accent-hover); text-decoration: underline; }
+.footer-links a.muted { color: var(--ink-faint); font-weight: 600; }
+.footer-links a.muted:hover { color: var(--ink-light); }
+
+/* ---- CORNER DOODLES ---- */
+.doodle {
+    position: absolute;
+    font-family: 'Patrick Hand', cursive;
+    opacity: 0.12;
+    pointer-events: none;
+    user-select: none;
+    color: var(--accent);
+    font-size: 1.4rem;
+    transition: color 0.4s;
+}
+
+.doodle-star { bottom: 18px; right: 18px; font-size: 1.6rem; }
+.doodle-check { top: 18px; right: 18px; color: var(--green-pen); font-size: 1.3rem; }
+
+/* ---- RESPONSIVE ---- */
+@media (max-width: 480px) {
+    .notebook-card { width: calc(100vw - 52px); }
+    .card-content { padding: 28px 20px 24px 48px; }
+    .spiral { width: 28px; }
+    .ring { width: 20px; height: 16px; }
+    .margin-line { left: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .logo-icon, .page-wrapper { animation: none; }
+}

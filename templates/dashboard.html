@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>TopicTutor Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="nav-logo">
+        <span>📚</span> TopicTutor
+    </div>
+    <div class="nav-right">
+        <span class="nav-welcome">Welcome, <strong>{{ username }}</strong>!</span>
+        <a href="/logout" class="btn-logout">Logout</a>
+    </div>
+</nav>
+
+<div class="page-wrapper">
+
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+        <div>
+            <h2>Hello, <span>{{ username }}</span>! 👋</h2>
+            <p>Ready to learn something new today?</p>
+        </div>
+        <div class="proficiency-badge">
+            <span class="badge-label">Your Level</span>
+            <span class="badge-value">{{ proficiency_level or 'Beginner' }}</span>
+        </div>
+    </div>
+
+    <!-- Action Cards -->
+    <div class="action-grid">
+        <a href="/test_yourself" class="action-card test">
+            <span class="action-card-icon">📝</span>
+            <h3>Test Yourself</h3>
+            <p>Challenge yourself with AI-generated MCQ tests on any topic!</p>
+            <span class="action-card-btn">Start Test →</span>
+        </a>
+        <a href="/analytics" class="action-card analytics">
+            <span class="action-card-icon">📊</span>
+            <h3>Analytics</h3>
+            <p>View your performance graphs, scores, and learning progress!</p>
+            <span class="action-card-btn">View Analytics →</span>
+        </a>
+    </div>
+
+    <!-- Ask a Topic -->
+    <div class="section-card">
+        <div class="section-card-header">
+            <span>🔍</span> Ask a Topic
+        </div>
+        <div class="section-card-body">
+            <form action="/explain" method="POST">
+                <div class="ask-form">
+                    <input type="text" name="topic" class="ask-input"
+                           placeholder="Enter any topic to learn about... e.g. Photosynthesis, Python, WW2" required>
+                    <button type="submit" class="btn-explain">✨ Explain</button>
+                </div>
+            </form>
+
+            {% if explanation %}
+            <div class="explanation-box">{{ explanation }}</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Learning History -->
+    <div class="section-card">
+        <div class="section-card-header">
+            <span>📖</span> Your Learning History
+        </div>
+        <div class="section-card-body">
+            {% if topics %}
+            <ul class="topic-list">
+                {% for t in topics %}
+                <li class="topic-item">
+                    <span class="topic-name">{{ t['name'] }}</span>
+                    <div class="topic-actions">
+                        <form action="/explain" method="POST" style="display:inline;">
+                            <input type="hidden" name="topic" value="{{ t['name'] }}">
+                            <button type="submit" class="btn-learn">Learn Again</button>
+                        </form>
+                        <form action="/delete_topic" method="POST" style="display:inline;">
+                            <input type="hidden" name="topic_id" value="{{ t['id'] }}">
+                            <button type="submit" class="btn-delete">Delete</button>
+                        </form>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="empty-state">
+                <span class="empty-icon">📭</span>
+                <p>No learning history yet. Start by asking a topic above!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

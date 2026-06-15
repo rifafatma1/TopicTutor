@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <title>Test yourself ! | TopicTutor</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f5f0e8; --bg-card: #fdfaf4; --bg-nav: #fdfaf4;
+            --text-primary: #2c2416; --text-secondary: #5a4e3a; --text-muted: #8a7a62;
+            --accent: #e85d26; --accent-green: #3a7d44; --accent-blue: #2a5fa5;
+            --border: #d4c9b0; --border-dark: #b8a98a; --shadow: rgba(0,0,0,0.08);
+            --ruled-line: #d8cdb8; --margin-line: #f08080; --sticky-yellow: #fff9c4;
+            --font-display: 'Playfair Display', serif; --font-body: 'Inter', sans-serif;
+            --radius: 4px; --radius-lg: 8px;
+        }
+        [data-theme="dark"] {
+            --bg: #1a1a2e; --bg-card: #22223a; --bg-nav: #16162a;
+            --text-primary: #e8e0d0; --text-secondary: #b8b0a0; --text-muted: #7a7265;
+            --accent: #ff7b45; --accent-green: #5ab868; --accent-blue: #5b8dd9;
+            --border: #3a3a5a; --border-dark: #4a4a6a; --shadow: rgba(0,0,0,0.3);
+            --ruled-line: #2e2e4a; --margin-line: #7a3a3a; --sticky-yellow: #3a3820;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+        .ruled-bg {
+            position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background-image: repeating-linear-gradient(
+                to bottom, transparent, transparent 31px,
+                var(--ruled-line) 31px, var(--ruled-line) 32px
+            );
+            background-position: 0 48px;
+            opacity: 0.4;
+        }
+        /* Navbar */
+        .navbar {
+            position: sticky; top: 0; z-index: 100;
+            background: var(--bg-nav); border-bottom: 2px solid var(--border);
+            box-shadow: 0 2px 8px var(--shadow); transition: background 0.3s;
+        }
+        .nav-container {
+            max-width: 900px; margin: 0 auto;
+            padding: 0.85rem 1.5rem;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .brand { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; color: var(--accent); }
+        .nav-right { display: flex; align-items: center; gap: 0.8rem; }
+        .nav-link {
+            font-size: 0.88rem; font-weight: 500; color: var(--text-secondary);
+            text-decoration: none; padding: 0.3rem 0.7rem;
+            border-bottom: 2px solid transparent; transition: color 0.2s, border-color 0.2s;
+        }
+        .nav-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+        .theme-toggle {
+            display: flex; align-items: center; gap: 0.35rem;
+            padding: 0.35rem 0.8rem;
+            background: var(--sticky-yellow); border: 2px solid var(--border-dark);
+            border-radius: 20px; cursor: pointer;
+            font-family: var(--font-display); font-size: 0.85rem; color: var(--text-primary);
+            transition: all 0.2s; transform: rotate(-1deg);
+        }
+        .theme-toggle:hover { transform: rotate(0deg) scale(1.05); border-color: var(--accent); color: var(--accent); }
+        /* Main */
+        .main { max-width: 700px; margin: 0 auto; padding: 2rem 1.5rem; position: relative; z-index: 1; }
+        .page-header { margin-bottom: 2rem; }
+        .header-tag {
+            display: inline-block; font-family: var(--font-display); font-size: 0.85rem;
+            color: var(--accent-green); background: var(--sticky-yellow);
+            border: 1.5px solid var(--border-dark); padding: 0.2rem 0.8rem;
+            border-radius: 3px; margin-bottom: 0.6rem; transform: rotate(-0.5deg);
+            box-shadow: 2px 2px 5px var(--shadow);
+        }
+        .page-title { font-family: var(--font-display); font-size: 2rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.3rem; }
+        .page-sub { font-size: 0.92rem; color: var(--text-secondary); }
+        /* Form card */
+        .form-card {
+            background: var(--bg-card); border: 2px solid var(--border);
+            border-radius: var(--radius-lg); padding: 2rem;
+            box-shadow: 6px 6px 0 var(--border-dark);
+        }
+        .form-group { margin-bottom: 1.5rem; }
+        label {
+            display: block; font-size: 0.8rem; font-weight: 600;
+            color: var(--text-secondary); text-transform: uppercase;
+            letter-spacing: 0.07em; margin-bottom: 0.5rem;
+        }
+        input[type="text"], select {
+            width: 100%; padding: 0.7rem 0.9rem;
+            background: var(--bg); border: 2px solid var(--border);
+            border-radius: var(--radius); font-size: 0.95rem;
+            font-family: var(--font-body); color: var(--text-primary);
+            outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+            appearance: none;
+        }
+        input[type="text"]:focus, select:focus {
+            border-color: var(--accent);
+            box-shadow: 3px 3px 0 var(--border-dark);
+        }
+        input::placeholder { color: var(--text-muted); opacity: 0.7; }
+        /* Select wrapper for custom arrow */
+        .select-wrap { position: relative; }
+        .select-wrap::after {
+            content: '▾'; position: absolute; right: 0.9rem; top: 50%;
+            transform: translateY(-50%); color: var(--text-muted);
+            pointer-events: none; font-size: 0.9rem;
+        }
+        /* Difficulty pills */
+        .diff-pills { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+        .diff-pill {
+            padding: 0.45rem 1.1rem;
+            border: 2px solid var(--border); border-radius: 20px;
+            background: var(--bg); cursor: pointer;
+            font-size: 0.88rem; font-weight: 600; color: var(--text-secondary);
+            transition: all 0.18s; box-shadow: 2px 2px 0 var(--border-dark);
+        }
+        .diff-pill:hover { border-color: var(--accent); color: var(--accent); }
+        .diff-pill.active {
+            background: var(--accent); border-color: var(--accent);
+            color: #fff; box-shadow: 3px 3px 0 var(--border-dark);
+        }
+        .diff-pill.easy.active  { background: var(--accent-green); border-color: var(--accent-green); }
+        .diff-pill.medium.active { background: #c47d10; border-color: #c47d10; }
+        .diff-pill.hard.active  { background: var(--accent); border-color: var(--accent); }
+        /* Number input row */
+        .num-row {
+            display: flex; align-items: center; gap: 0.8rem;
+        }
+        .num-btn {
+            width: 36px; height: 36px; border-radius: 50%;
+            border: 2px solid var(--border); background: var(--bg);
+            font-size: 1.1rem; cursor: pointer; color: var(--text-primary);
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.18s; box-shadow: 2px 2px 0 var(--border-dark);
+            flex-shrink: 0;
+        }
+        .num-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .num-display {
+            font-family: var(--font-display); font-size: 1.5rem;
+            font-weight: 700; color: var(--accent-blue);
+            min-width: 40px; text-align: center;
+        }
+        .num-hint { font-size: 0.8rem; color: var(--text-muted); margin-left: 0.3rem; }
+        /* Timer row */
+        .timer-options { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+        .timer-btn {
+            padding: 0.4rem 0.9rem;
+            border: 2px solid var(--border); border-radius: var(--radius);
+            background: var(--bg); cursor: pointer;
+            font-size: 0.88rem; font-weight: 600; color: var(--text-secondary);
+            transition: all 0.18s; box-shadow: 2px 2px 0 var(--border-dark);
+        }
+        .timer-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+        .timer-btn.active {
+            background: var(--accent-blue); border-color: var(--accent-blue);
+            color: #fff;
+        }
+        /* Divider */
+        .divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+        /* Submit btn */
+        .btn-start {
+            width: 100%; padding: 0.85rem;
+            background: var(--accent); color: #fff;
+            border: 2px solid var(--accent); border-radius: var(--radius);
+            font-family: var(--font-display); font-size: 1.1rem; font-weight: 700;
+            cursor: pointer; box-shadow: 4px 4px 0 var(--border-dark);
+            transition: all 0.2s; letter-spacing: 0.02em;
+        }
+        .btn-start:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 var(--border-dark);
+        }
+        .btn-start:active {
+            transform: translate(0, 0);
+            box-shadow: 1px 1px 0 var(--border-dark);
+        }
+        /* Summary strip */
+        .summary-strip {
+            display: flex; gap: 1rem; flex-wrap: wrap;
+            background: var(--sticky-yellow); border: 1.5px solid var(--border-dark);
+            border-radius: var(--radius); padding: 0.7rem 1rem;
+            margin-bottom: 1.5rem; font-size: 0.88rem; color: var(--text-secondary);
+        }
+        .summary-item strong { color: var(--text-primary); }
+        footer {
+            text-align: center; padding: 1.5rem;
+            font-family: var(--font-display); font-size: 0.88rem; color: var(--text-muted);
+            border-top: 2px solid var(--border); position: relative; z-index: 1;
+            background: var(--bg-card); margin-top: 2rem;
+        }
+        @media (max-width: 480px) {
+            .ruled-bg { display: none; }
+            .form-card { padding: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="ruled-bg" aria-hidden="true"></div>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="brand">📚 TopicTutor</div>
+        <div class="nav-right">
+            <a href="/dashboard" class="nav-link">← Dashboard</a>
+            <button class="theme-toggle" id="themeToggle">
+                <span id="toggleIcon">🌙</span>
+                <span class="toggle-label" id="toggleLabel">Dark Mode</span>
+            </button>
+        </div>
+    </div>
+</nav>
+
+<main class="main">
+    <div class="page-header">
+        <div class="header-tag">✏️ New Test</div>
+        <h1 class="page-title">Set Up Your Quiz</h1>
+        <p class="page-sub">Choose a topic, difficulty, and how many questions you want.</p>
+    </div>
+
+    <div class="form-card">
+        <form method="POST" action="/generate_mcq" id="testForm">
+
+            <!-- Topic -->
+            <div class="form-group">
+                <label for="topic">Topic</label>
+                <input type="text" id="topic" name="topic"
+                    placeholder="e.g. Photosynthesis, Python, World War II…" required
+                    autocomplete="off">
+            </div>
+
+            <!-- Difficulty -->
+            <div class="form-group">
+                <label>Difficulty</label>
+                <div class="diff-pills">
+                    <button type="button" class="diff-pill easy active" data-val="Easy" onclick="selectDiff(this)">🟢 Easy</button>
+                    <button type="button" class="diff-pill medium" data-val="Medium" onclick="selectDiff(this)">🟡 Medium</button>
+                    <button type="button" class="diff-pill hard" data-val="Hard" onclick="selectDiff(this)">🔴 Hard</button>
+                </div>
+                <input type="hidden" id="difficulty" name="difficulty" value="Easy">
+            </div>
+
+            <!-- Number of questions -->
+            <div class="form-group">
+                <label>Number of Questions</label>
+                <div class="num-row">
+                    <button type="button" class="num-btn" onclick="changeNum(-1)">−</button>
+                    <div class="num-display" id="numDisplay">10</div>
+                    <button type="button" class="num-btn" onclick="changeNum(1)">+</button>
+                    <span class="num-hint">(5 – 30)</span>
+                </div>
+                <input type="hidden" id="num_questions" name="num_questions" value="10">
+            </div>
+
+            <!-- Timer -->
+            <div class="form-group">
+                <label>Time Limit</label>
+                <div class="timer-options">
+                    <button type="button" class="timer-btn" data-val="5" onclick="selectTimer(this)">5 min</button>
+                    <button type="button" class="timer-btn active" data-val="10" onclick="selectTimer(this)">10 min</button>
+                    <button type="button" class="timer-btn" data-val="15" onclick="selectTimer(this)">15 min</button>
+                    <button type="button" class="timer-btn" data-val="20" onclick="selectTimer(this)">20 min</button>
+                    <button type="button" class="timer-btn" data-val="30" onclick="selectTimer(this)">30 min</button>
+                </div>
+                <input type="hidden" id="timer_minutes" name="timer" value="10">
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Summary -->
+            <div class="summary-strip" id="summaryStrip">
+                <span class="summary-item">Topic: <strong id="sTopic">—</strong></span>
+                <span class="summary-item">Difficulty: <strong id="sDiff">Easy</strong></span>
+                <span class="summary-item">Questions: <strong id="sNum">10</strong></span>
+                <span class="summary-item">Time: <strong id="sTimer">10 min</strong></span>
+            </div>
+
+            <button type="submit" class="btn-start">✏️ Start Quiz →</button>
+        </form>
+    </div>
+</main>
+
+<footer>© 2026 TopicTutor. Ready to learn? ✏️</footer>
+
+<script>
+(function () {
+    // Dark mode
+    const html = document.documentElement;
+    const btn = document.getElementById('themeToggle');
+    const icon = document.getElementById('toggleIcon');
+    const label = document.getElementById('toggleLabel');
+    const s = localStorage.getItem('theme') || 'light';
+    html.setAttribute('data-theme', s);
+    updateThemeBtn(s);
+    btn.addEventListener('click', () => {
+        const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        html.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        updateThemeBtn(next);
+    });
+    function updateThemeBtn(t) {
+        icon.textContent = t === 'dark' ? '☀️' : '🌙';
+        if (label) label.textContent = t === 'dark' ? 'Light Mode' : 'Dark Mode';
+    }
+
+    // Difficulty
+    window.selectDiff = function (el) {
+        document.querySelectorAll('.diff-pill').forEach(p => p.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('difficulty').value = el.getAttribute('data-val');
+        document.getElementById('sDiff').textContent = el.getAttribute('data-val');
+    };
+
+    // Num questions
+    let numQ = 10;
+    window.changeNum = function (delta) {
+        numQ = Math.min(30, Math.max(5, numQ + delta));
+        document.getElementById('numDisplay').textContent = numQ;
+        document.getElementById('num_questions').value = numQ;
+        document.getElementById('sNum').textContent = numQ;
+    };
+
+    // Timer
+    window.selectTimer = function (el) {
+        document.querySelectorAll('.timer-btn').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('timer_minutes').value = el.getAttribute('data-val');
+        document.getElementById('sTimer').textContent = el.getAttribute('data-val') + ' min';
+    };
+
+    // Live topic summary
+    document.getElementById('topic').addEventListener('input', function () {
+        document.getElementById('sTopic').textContent = this.value || '—';
+    });
+})();
+</script>
+</body>
+</html>

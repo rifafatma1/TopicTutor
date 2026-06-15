@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <title>Sign Up - TopicTutor</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --page-bg:       #F0EAE0;
+            --ruled-line:    #E0D5C5;
+            --margin-line:   #E8A090;
+            --card-bg:       #FAF6EE;
+            --card-border:   #D9CEBC;
+            --ink:           #3A2E22;
+            --ink-light:     #6B5E50;
+            --ink-faint:     #A89880;
+            --orange:        #D2571A;
+            --orange-hover:  #B84A12;
+            --green-link:    #3A7A3A;
+            --input-bg:      #F5F0E6;
+            --input-border:  #C8BFAA;
+            --input-focus:   #D2571A;
+            --tag-bg:        #F5EED8;
+            --tag-border:    #C8B870;
+            --tag-text:      #8B6914;
+            --shadow:        rgba(80,50,20,0.13);
+            --toggle-bg:     #F5EED8;
+            --toggle-border: #C8B870;
+            --toggle-text:   #8B6914;
+        }
+
+        [data-theme="dark"] {
+            --page-bg:       #1A1510;
+            --ruled-line:    #2A221A;
+            --margin-line:   #8B3A2A;
+            --card-bg:       #221C14;
+            --card-border:   #3A3028;
+            --ink:           #EDE0CC;
+            --ink-light:     #B8A888;
+            --ink-faint:     #7A6A50;
+            --orange:        #E06830;
+            --orange-hover:  #C85820;
+            --green-link:    #5AAA5A;
+            --input-bg:      #2A2218;
+            --input-border:  #4A3E2E;
+            --input-focus:   #E06830;
+            --tag-bg:        #2A2210;
+            --tag-border:    #6A5820;
+            --tag-text:      #C8A840;
+            --shadow:        rgba(0,0,0,0.4);
+            --toggle-bg:     #2A2210;
+            --toggle-border: #6A5820;
+            --toggle-text:   #C8A840;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--page-bg);
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: background-color 0.4s;
+            overflow-x: hidden;
+        }
+
+        /* Full page ruled lines */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 27px,
+                var(--ruled-line) 27px,
+                var(--ruled-line) 28px
+            );
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Red left margin line */
+        body::after {
+            content: '';
+            position: fixed;
+            left: 48px;
+            top: 0; bottom: 0;
+            width: 2px;
+            background: var(--margin-line);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ---- TOP NAV ---- */
+        .top-nav {
+            position: fixed;
+            top: 14px;
+            left: 0; right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 18px;
+            z-index: 100;
+        }
+
+        .back-btn, .theme-toggle {
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            background: var(--toggle-bg);
+            color: var(--toggle-text);
+            border: 1.5px solid var(--toggle-border);
+            border-radius: 20px;
+            padding: 6px 14px;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.25s;
+            box-shadow: 0 1px 6px var(--shadow);
+        }
+        .back-btn:hover, .theme-toggle:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px var(--shadow);
+        }
+
+        /* ---- MAIN CARD ---- */
+        .card-wrap {
+            position: relative;
+            z-index: 10;
+            margin-top: 20px;
+        }
+
+        /* Tag on top of card */
+        .card-tag {
+            display: flex;
+            justify-content: center;
+            margin-bottom: -1px;
+            position: relative;
+            z-index: 2;
+        }
+        .card-tag span {
+            background: var(--tag-bg);
+            border: 1.5px solid var(--tag-border);
+            border-bottom: none;
+            color: var(--tag-text);
+            font-family: 'Patrick Hand', cursive;
+            font-size: 0.95rem;
+            padding: 6px 20px;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .notebook-card {
+            background: var(--card-bg);
+            border: 1.5px solid var(--card-border);
+            border-radius: 12px;
+            padding: 36px 42px 32px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 4px 24px var(--shadow), 4px 4px 0 var(--card-border);
+            transition: background 0.4s, border-color 0.4s;
+            position: relative;
+        }
+
+        /* ---- LOGO ---- */
+        .logo {
+            text-align: center;
+            margin-bottom: 6px;
+        }
+        .logo-icon { font-size: 2.4rem; display: block; margin-bottom: 4px; }
+        .logo-text {
+            font-family: 'Patrick Hand', cursive;
+            font-size: 2rem;
+            color: var(--orange);
+            display: block;
+        }
+        .subtitle {
+            text-align: center;
+            color: var(--ink-light);
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        /* Divider */
+        .divider {
+            height: 1px;
+            background: var(--card-border);
+            margin: 18px 0 22px;
+        }
+
+        /* ---- ERROR ---- */
+        .error-note {
+            background: #FFF0F0;
+            border-left: 3px solid #E05252;
+            color: #C0392B;
+            padding: 10px 14px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        /* ---- FORM ---- */
+        .register-form { display: flex; flex-direction: column; gap: 16px; }
+        .form-group    { display: flex; flex-direction: column; gap: 6px; }
+
+        label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+            color: var(--ink-light);
+            text-transform: uppercase;
+        }
+
+        .input-wrap { position: relative; }
+
+        .field-icon {
+            position: absolute;
+            left: 12px; top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 11px 12px 11px 36px;
+            background: var(--input-bg);
+            border: 1.5px solid var(--input-border);
+            border-radius: 8px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.93rem;
+            color: var(--ink);
+            outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s, background 0.4s;
+        }
+        input::placeholder { color: var(--ink-faint); }
+        input:focus {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(210,87,26,0.12);
+            background: var(--card-bg);
+        }
+
+        .hint {
+            font-size: 0.78rem;
+            color: var(--ink-faint);
+            padding-left: 2px;
+        }
+
+        /* ---- BUTTON ---- */
+        .btn-register {
+            margin-top: 4px;
+            padding: 13px;
+            background: var(--orange);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.25s, transform 0.2s, box-shadow 0.25s;
+        }
+        .btn-register::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%);
+            transform: translateX(-100%);
+            transition: transform 0.4s;
+        }
+        .btn-register:hover::after { transform: translateX(100%); }
+        .btn-register:hover {
+            background: var(--orange-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 16px rgba(210,87,26,0.35);
+        }
+
+        /* ---- FOOTER ---- */
+        .footer-links {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.88rem;
+            color: var(--ink-light);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .footer-links a {
+            color: var(--green-link);
+            text-decoration: none;
+            font-weight: 700;
+            transition: opacity 0.2s;
+        }
+        .footer-links a:hover { opacity: 0.75; text-decoration: underline; }
+
+        /* ---- RESPONSIVE ---- */
+        @media (max-width: 500px) {
+            .notebook-card { padding: 28px 22px 24px; }
+            body::after    { left: 28px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            * { animation: none !important; transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top nav -->
+    <nav class="top-nav">
+        <a href="/" class="back-btn">← Home</a>
+        <button class="theme-toggle" id="themeToggle">
+            <span class="toggle-icon">🌙</span>
+            <span class="toggle-label">Dark Mode</span>
+        </button>
+    </nav>
+
+    <!-- Card -->
+    <div class="card-wrap">
+        <div class="card-tag">
+            <span>✏️ Create Account</span>
+        </div>
+
+        <div class="notebook-card">
+            <div class="logo">
+                <span class="logo-icon">📚</span>
+                <span class="logo-text">TopicTutor</span>
+            </div>
+            <p class="subtitle">Sign up to start learning today</p>
+
+            <div class="divider"></div>
+
+            {% if error %}
+            <div class="error-note">⚠️ {{ error }}</div>
+            {% endif %}
+
+            <form method="POST" class="register-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <div class="input-wrap">
+                        <span class="field-icon">👤</span>
+                        <input type="text" id="username" name="username" placeholder="Choose a username" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <div class="input-wrap">
+                        <span class="field-icon">📧</span>
+                        <input type="email" id="email" name="email" placeholder="your@email.com" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrap">
+                        <span class="field-icon">🔒</span>
+                        <input type="password" id="password" name="password" placeholder="At least 6 characters" required>
+                    </div>
+                    <p class="hint">Minimum 6 characters</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <div class="input-wrap">
+                        <span class="field-icon">🔐</span>
+                        <input type="password" id="confirm_password" name="confirm_password" placeholder="Repeat your password" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-register">Create Account ✨</button>
+            </form>
+
+            <div class="footer-links">
+                <p>Already have an account? <a href="/login">Login here →</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const html  = document.documentElement;
+            const btn   = document.getElementById('themeToggle');
+            const icon  = btn.querySelector('.toggle-icon');
+            const lbl   = btn.querySelector('.toggle-label');
+            const KEY   = 'tt-theme';
+
+            function apply(t) {
+                html.setAttribute('data-theme', t);
+                icon.textContent = t === 'dark' ? '☀️' : '🌙';
+                lbl.textContent  = t === 'dark' ? 'Light Mode' : 'Dark Mode';
+            }
+
+            function load() {
+                try { const s = localStorage.getItem(KEY); if (s) return s; } catch(_){}
+                return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+
+            btn.addEventListener('click', function () {
+                const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                apply(next);
+                try { localStorage.setItem(KEY, next); } catch(_){}
+            });
+
+            apply(load());
+        })();
+    </script>
+</body>
+</html>

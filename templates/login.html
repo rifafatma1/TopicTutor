@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <title>Login - TopicTutor</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f5f0e8;
+            --bg-card: #fdfaf4;
+            --text-primary: #2c2416;
+            --text-secondary: #5a4e3a;
+            --text-muted: #8a7a62;
+            --accent: #e85d26;
+            --accent-green: #3a7d44;
+            --border: #d4c9b0;
+            --border-dark: #b8a98a;
+            --shadow: rgba(0,0,0,0.08);
+            --ruled-line: #d8cdb8;
+            --margin-line: #f08080;
+            --sticky-yellow: #fff9c4;
+            --error-bg: #fff0f0;
+            --error-border: #f5a0a0;
+            --error-text: #c0392b;
+        }
+
+        [data-theme="dark"] {
+            --bg: #1a1a2e;
+            --bg-card: #22223a;
+            --text-primary: #e8e0d0;
+            --text-secondary: #b8b0a0;
+            --text-muted: #7a7265;
+            --accent: #ff7b45;
+            --accent-green: #5ab868;
+            --border: #3a3a5a;
+            --border-dark: #4a4a6a;
+            --shadow: rgba(0,0,0,0.3);
+            --ruled-line: #2e2e4a;
+            --margin-line: #7a3a3a;
+            --sticky-yellow: #3a3820;
+            --error-bg: #2a1a1a;
+            --error-border: #7a3a3a;
+            --error-text: #ff8080;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.3s ease;
+        }
+
+        /* Ruled lines background */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                repeating-linear-gradient(
+                    to bottom,
+                    transparent,
+                    transparent 31px,
+                    var(--ruled-line) 31px,
+                    var(--ruled-line) 32px
+                );
+            background-position: 0 48px;
+            opacity: 0.5;
+            z-index: 0;
+        }
+
+        /* Red margin line */
+        body::before {
+            content: '';
+            position: fixed;
+            left: 72px;
+            top: 0; bottom: 0;
+            width: 2px;
+            background: var(--margin-line);
+            opacity: 0.4;
+            z-index: 0;
+        }
+
+        /* Theme toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 1.2rem;
+            right: 1.5rem;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.9rem;
+            background: var(--sticky-yellow);
+            border: 2px solid var(--border-dark);
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Playfair Display', serif;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            transition: all 0.2s;
+            transform: rotate(-1deg);
+        }
+
+        .theme-toggle:hover {
+            transform: rotate(0deg) scale(1.05);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Back to home */
+        .back-home {
+            position: fixed;
+            top: 1.2rem;
+            left: 1.5rem;
+            z-index: 100;
+        }
+
+        .back-home a {
+            font-family: 'Playfair Display', serif;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.4rem 0.9rem;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            transition: all 0.2s;
+        }
+
+        .back-home a:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* Card */
+        .login-card {
+            position: relative;
+            z-index: 10;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 2.5rem 2rem;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 6px 6px 0 var(--border-dark);
+            margin: 1rem;
+        }
+
+        /* Sticky note top strip */
+        .card-strip {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--sticky-yellow);
+            border: 2px solid var(--border-dark);
+            border-radius: 3px;
+            padding: 0.15rem 1.2rem;
+            font-family: 'Playfair Display', serif;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            box-shadow: 2px 2px 4px var(--shadow);
+        }
+
+        /* Logo */
+        .logo {
+            text-align: center;
+            margin-bottom: 0.4rem;
+            margin-top: 0.5rem;
+        }
+
+        .logo-icon { font-size: 2rem; display: block; margin-bottom: 0.3rem; }
+
+        .logo-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Error */
+        .error {
+            background: var(--error-bg);
+            border: 1.5px solid var(--error-border);
+            color: var(--error-text);
+            padding: 0.7rem 1rem;
+            border-radius: 4px;
+            margin-bottom: 1.2rem;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Form */
+        .form-group { margin-bottom: 1.2rem; }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.4rem;
+        }
+
+        .input-wrapper { position: relative; }
+
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.95rem;
+            pointer-events: none;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 0.7rem 0.9rem 0.7rem 2.4rem;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input::placeholder { color: var(--text-muted); opacity: 0.7; }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 3px 3px 0 var(--border-dark);
+        }
+
+        /* Button */
+        .btn-login {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--accent);
+            color: #fff;
+            border: 2px solid var(--accent);
+            border-radius: 4px;
+            font-size: 1rem;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 0.5rem;
+            box-shadow: 3px 3px 0 var(--border-dark);
+        }
+
+        .btn-login:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 5px 5px 0 var(--border-dark);
+        }
+
+        .btn-login:active {
+            transform: translate(0, 0);
+            box-shadow: 1px 1px 0 var(--border-dark);
+        }
+
+        /* Footer links */
+        .signup-link {
+            text-align: center;
+            margin-top: 1.3rem;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+
+        .signup-link a {
+            color: var(--accent-green);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .signup-link a:hover { color: var(--accent); }
+
+        @media (max-width: 480px) {
+            body::before, body::after { display: none; }
+            .login-card { padding: 2rem 1.3rem; }
+            .back-home, .theme-toggle { top: 0.8rem; }
+            .back-home { left: 0.8rem; }
+            .theme-toggle { right: 0.8rem; }
+            .toggle-label { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="back-home">
+        <a href="/">← Home</a>
+    </div>
+
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+        <span id="toggleIcon">🌙</span>
+        <span class="toggle-label" id="toggleLabel">Dark Mode</span>
+    </button>
+
+    <div class="login-card">
+        <div class="card-strip">✏️ Welcome Back</div>
+
+        <div class="logo">
+            <span class="logo-icon">📚</span>
+            <span class="logo-text">TopicTutor</span>
+        </div>
+        <p class="subtitle">Login to continue learning</p>
+
+        <div class="divider"></div>
+
+        {% if error %}
+        <div class="error">⚠️ {{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">👤</span>
+                    <input type="text" id="username" name="username"
+                           placeholder="Enter your username" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">🔒</span>
+                    <input type="password" id="password" name="password"
+                           placeholder="Enter your password" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-login">Login →</button>
+        </form>
+
+        <div class="signup-link">
+            Don't have an account? <a href="/register">Sign up here ✨</a>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const html = document.documentElement;
+            const btn = document.getElementById('themeToggle');
+            const icon = document.getElementById('toggleIcon');
+            const label = document.getElementById('toggleLabel');
+            const saved = localStorage.getItem('theme') || 'light';
+            html.setAttribute('data-theme', saved);
+            update(saved);
+            btn.addEventListener('click', () => {
+                const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+                html.setAttribute('data-theme', next);
+                localStorage.setItem('theme', next);
+                update(next);
+            });
+            function update(t) {
+                icon.textContent = t === 'dark' ? '☀️' : '🌙';
+                if (label) label.textContent = t === 'dark' ? 'Light Mode' : 'Dark Mode';
+            }
+        })();
+    </script>
+</body>
+</html>

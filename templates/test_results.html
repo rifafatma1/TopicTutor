@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <title>Test Results - TopicTutor</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f5f0e8; --bg-card: #fdfaf4; --bg-nav: #fdfaf4;
+            --text-primary: #2c2416; --text-secondary: #5a4e3a; --text-muted: #8a7a62;
+            --accent: #e85d26; --accent-green: #3a7d44; --accent-blue: #2a5fa5;
+            --border: #d4c9b0; --border-dark: #b8a98a; --shadow: rgba(0,0,0,0.08);
+            --ruled-line: #d8cdb8; --margin-line: #f08080; --sticky-yellow: #fff9c4;
+            --correct-bg: #edf7ef; --correct-border: #a8d5b0;
+            --wrong-bg: #fdecea; --wrong-border: #f0b0a8;
+            --font-display: 'Playfair Display', serif; --font-body: 'Inter', sans-serif;
+            --radius: 4px; --radius-lg: 8px;
+        }
+        [data-theme="dark"] {
+            --bg: #1a1a2e; --bg-card: #22223a; --bg-nav: #16162a;
+            --text-primary: #e8e0d0; --text-secondary: #b8b0a0; --text-muted: #7a7265;
+            --accent: #ff7b45; --accent-green: #5ab868; --accent-blue: #5b8dd9;
+            --border: #3a3a5a; --border-dark: #4a4a6a; --shadow: rgba(0,0,0,0.3);
+            --ruled-line: #2e2e4a; --margin-line: #7a3a3a; --sticky-yellow: #3a3820;
+            --correct-bg: #1a2e1e; --correct-border: #3a6040;
+            --wrong-bg: #2e1a1a; --wrong-border: #603030;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+            padding-bottom: 3rem;
+        }
+
+        .ruled-bg {
+            position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background-image: repeating-linear-gradient(
+                to bottom, transparent, transparent 31px,
+                var(--ruled-line) 31px, var(--ruled-line) 32px
+            );
+            background-position: 0 48px;
+            opacity: 0.4;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            position: sticky; top: 0; z-index: 100;
+            background: var(--bg-nav); border-bottom: 2px solid var(--border);
+            box-shadow: 0 2px 8px var(--shadow); transition: background 0.3s;
+        }
+        .nav-container {
+            max-width: 860px; margin: 0 auto;
+            padding: 0.85rem 1.5rem;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .brand { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; color: var(--accent); }
+        .nav-right { display: flex; align-items: center; gap: 0.7rem; }
+        .btn-nav {
+            font-size: 0.85rem; font-weight: 600;
+            text-decoration: none; padding: 0.4rem 0.9rem;
+            border-radius: var(--radius); border: 2px solid var(--border);
+            color: var(--text-secondary); background: transparent;
+            box-shadow: 2px 2px 0 var(--border-dark);
+            transition: all 0.18s;
+        }
+        .btn-nav:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-nav.filled {
+            background: var(--accent); color: #fff; border-color: var(--accent);
+        }
+        .btn-nav.filled:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--border-dark); }
+        .theme-toggle {
+            display: flex; align-items: center; gap: 0.35rem;
+            padding: 0.35rem 0.8rem;
+            background: var(--sticky-yellow); border: 2px solid var(--border-dark);
+            border-radius: 20px; cursor: pointer;
+            font-family: var(--font-display); font-size: 0.85rem; color: var(--text-primary);
+            transition: all 0.2s; transform: rotate(-1deg);
+        }
+        .theme-toggle:hover { transform: rotate(0deg) scale(1.05); border-color: var(--accent); color: var(--accent); }
+
+        /* MAIN */
+        .page-wrap { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem; position: relative; z-index: 1; }
+
+        /* SCORE HERO */
+        .score-hero {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 2rem;
+            align-items: center;
+            box-shadow: 6px 6px 0 var(--border-dark);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Sticky note corner */
+        .score-hero::before {
+            content: '📋 Results';
+            position: absolute; top: 12px; right: 16px;
+            font-family: var(--font-display); font-size: 0.8rem;
+            color: var(--text-muted); background: var(--sticky-yellow);
+            border: 1.5px solid var(--border-dark);
+            padding: 0.15rem 0.6rem; border-radius: 3px;
+            transform: rotate(1.5deg);
+        }
+
+        .score-circle {
+            width: 110px; height: 110px;
+            border-radius: 50%;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            border: 3px solid; flex-shrink: 0;
+            box-shadow: 4px 4px 0 var(--border-dark);
+        }
+        .score-circle.great { border-color: var(--accent-green); background: var(--correct-bg); }
+        .score-circle.good  { border-color: #c47d10; background: #fef3e2; }
+        .score-circle.poor  { border-color: var(--accent); background: var(--wrong-bg); }
+        [data-theme="dark"] .score-circle.good { background: #2e2410; }
+
+        .score-pct { font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; line-height: 1; }
+        .score-pct.great { color: var(--accent-green); }
+        .score-pct.good  { color: #c47d10; }
+        .score-pct.poor  { color: var(--accent); }
+        .score-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+        .score-details h3 {
+            font-family: var(--font-display); font-size: 1.4rem;
+            font-weight: 700; margin-bottom: 1rem; color: var(--text-primary);
+        }
+        .score-meta { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 1rem; }
+        .meta-item { display: flex; flex-direction: column; }
+        .meta-val { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; color: var(--accent-blue); }
+        .meta-key { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+        .level-badge {
+            display: inline-block; padding: 0.3rem 1rem;
+            border-radius: 20px; font-size: 0.85rem; font-weight: 600;
+            border: 1.5px solid;
+        }
+        .level-badge.great { background: var(--correct-bg); color: var(--accent-green); border-color: var(--correct-border); }
+        .level-badge.good  { background: #fef3e2; color: #c47d10; border-color: #f0d090; }
+        .level-badge.poor  { background: var(--wrong-bg); color: var(--accent); border-color: var(--wrong-border); }
+        [data-theme="dark"] .level-badge.good { background: #2e2410; }
+
+        /* SECTION CARD */
+        .section-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-lg);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            box-shadow: 4px 4px 0 var(--border-dark);
+        }
+        .section-header {
+            padding: 0.85rem 1.4rem;
+            border-bottom: 2px solid var(--border);
+            font-family: var(--font-display); font-size: 1rem; font-weight: 700;
+            color: var(--text-primary); background: var(--bg);
+        }
+        .section-body { padding: 1.4rem; }
+
+        /* INSIGHTS GRID */
+        .insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+        .insight-card {
+            padding: 1.1rem; border-radius: var(--radius);
+            border: 1.5px solid;
+        }
+        .insight-card.weak  { background: var(--wrong-bg); border-color: var(--wrong-border); }
+        .insight-card.strong { background: var(--correct-bg); border-color: var(--correct-border); }
+
+        .insight-title {
+            font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.06em; margin-bottom: 0.8rem;
+        }
+        .insight-card.weak .insight-title  { color: var(--accent); }
+        .insight-card.strong .insight-title { color: var(--accent-green); }
+
+        .cat-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+        .cat-name { font-size: 0.88rem; color: var(--text-secondary); }
+        .cat-pct {
+            font-size: 0.78rem; font-weight: 700;
+            padding: 0.18rem 0.6rem; border-radius: 12px;
+        }
+        .cat-pct.weak-pct   { background: var(--wrong-bg); color: var(--accent); border: 1px solid var(--wrong-border); }
+        .cat-pct.strong-pct { background: var(--correct-bg); color: var(--accent-green); border: 1px solid var(--correct-border); }
+
+        /* Q REVIEW */
+        .q-review {
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 1rem;
+            opacity: 0; transform: translateY(8px);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        .q-review.visible { opacity: 1; transform: translateY(0); }
+        .q-review:last-child { margin-bottom: 0; }
+
+        .q-review-header {
+            padding: 0.75rem 1.1rem;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1.5px solid var(--border);
+        }
+        .q-review-header.correct { background: var(--correct-bg); }
+        .q-review-header.wrong   { background: var(--wrong-bg); }
+
+        .q-header-left { display: flex; align-items: center; gap: 0.6rem; }
+        .q-num { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+        .q-cat-badge {
+            font-size: 0.72rem; font-weight: 600;
+            background: var(--sticky-yellow); color: var(--text-secondary);
+            border: 1px solid var(--border-dark);
+            padding: 0.15rem 0.55rem; border-radius: 12px;
+        }
+
+        .q-review-body { padding: 1.1rem; }
+        .q-text {
+            font-family: var(--font-display); font-size: 0.97rem;
+            line-height: 1.65; color: var(--text-primary); margin-bottom: 1rem;
+        }
+
+        .answer-row { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+        .answer-box {
+            flex: 1; min-width: 180px;
+            padding: 0.75rem 0.9rem;
+            border-radius: var(--radius); font-size: 0.88rem;
+            border-left: 3px solid;
+        }
+        .answer-box.yours.correct-ans { background: var(--correct-bg); border-left-color: var(--accent-green); }
+        .answer-box.yours.wrong-ans   { background: var(--wrong-bg); border-left-color: var(--accent); }
+        .answer-box.correct-box       { background: var(--correct-bg); border-left-color: var(--accent-green); }
+
+        .answer-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 0.25rem; letter-spacing: 0.05em; }
+        .answer-val { font-weight: 600; color: var(--text-primary); }
+
+        /* RECOMMENDATIONS */
+        .rec-list { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+        .rec-list li {
+            padding: 0.8rem 1rem;
+            border-radius: var(--radius);
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-left: 3px solid var(--accent-blue);
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            box-shadow: 2px 2px 0 var(--border-dark);
+        }
+        .rec-list li a { color: var(--accent-blue); font-weight: 600; text-decoration: none; }
+        .rec-list li a:hover { color: var(--accent); }
+
+        /* ACTION BUTTONS */
+        .action-row { display: flex; gap: 1rem; margin-top: 0.5rem; }
+        .btn-action {
+            flex: 1; padding: 0.9rem; border-radius: var(--radius);
+            text-align: center; text-decoration: none;
+            font-family: var(--font-display); font-weight: 700; font-size: 1rem;
+            border: 2px solid; box-shadow: 4px 4px 0 var(--border-dark);
+            transition: all 0.2s; display: block;
+        }
+        .btn-action.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .btn-action.primary:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--border-dark); }
+        .btn-action.secondary { background: var(--bg-card); color: var(--text-secondary); border-color: var(--border); }
+        .btn-action.secondary:hover { border-color: var(--accent); color: var(--accent); transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--border-dark); }
+
+        footer {
+            text-align: center; padding: 1.5rem;
+            font-family: var(--font-display); font-size: 0.88rem; color: var(--text-muted);
+            border-top: 2px solid var(--border); background: var(--bg-card);
+            position: relative; z-index: 1;
+        }
+
+        @media (max-width: 580px) {
+            .score-hero { grid-template-columns: 1fr; text-align: center; }
+            .score-meta { justify-content: center; }
+            .insight-grid { grid-template-columns: 1fr; }
+            .action-row { flex-direction: column; }
+            .ruled-bg { display: none; }
+            .score-hero::before { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="ruled-bg" aria-hidden="true"></div>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="brand">📚 TopicTutor</div>
+        <div class="nav-right">
+            <button class="theme-toggle" id="themeToggle">
+                <span id="toggleIcon">🌙</span>
+                <span class="toggle-label" id="toggleLabel">Dark Mode</span>
+            </button>
+            <a href="/test_yourself" class="btn-nav filled">New Test</a>
+            <a href="/dashboard" class="btn-nav">Dashboard</a>
+        </div>
+    </div>
+</nav>
+
+<div class="page-wrap">
+
+    <!-- Score Hero -->
+    {% set grade_class = 'great' if percentage >= 80 else ('good' if percentage >= 50 else 'poor') %}
+    {% set grade_label = 'Excellent! 🎉' if percentage >= 80 else ('Good Work 👍' if percentage >= 60 else ('Keep Practicing 💪' if percentage >= 40 else 'Needs More Study 📚')) %}
+
+    <div class="score-hero">
+        <div class="score-circle {{ grade_class }}">
+            <div class="score-pct {{ grade_class }}">{{ percentage }}%</div>
+            <div class="score-sub">Score</div>
+        </div>
+        <div class="score-details">
+            <h3>{{ grade_label }}</h3>
+            <div class="score-meta">
+                <div class="meta-item">
+                    <span class="meta-val">{{ score }}/{{ total }}</span>
+                    <span class="meta-key">Correct</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-val">{{ topic }}</span>
+                    <span class="meta-key">Topic</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-val">{{ difficulty }}</span>
+                    <span class="meta-key">Difficulty</span>
+                </div>
+            </div>
+            <div class="level-badge {{ grade_class }}">📈 {{ proficiency }}</div>
+        </div>
+    </div>
+
+    <!-- Category Performance -->
+    {% if weakness_analysis %}
+    <div class="section-card">
+        <div class="section-header">📋 Category Performance</div>
+        <div class="section-body">
+            <div class="insight-grid">
+                <div class="insight-card weak">
+                    <div class="insight-title">⚠️ Areas to Improve</div>
+                    {% if weakness_analysis.weak_areas %}
+                        {% for w in weakness_analysis.weak_areas %}
+                        <div class="cat-row">
+                            <span class="cat-name">{{ w.category }}</span>
+                            <span class="cat-pct weak-pct">{{ w.percentage }}%</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="font-size:0.85rem; color:var(--text-muted);">No weak areas! 🎉</p>
+                    {% endif %}
+                </div>
+                <div class="insight-card strong">
+                    <div class="insight-title">✅ Your Strengths</div>
+                    {% if weakness_analysis.strong_areas %}
+                        {% for s in weakness_analysis.strong_areas %}
+                        <div class="cat-row">
+                            <span class="cat-name">{{ s.category }}</span>
+                            <span class="cat-pct strong-pct">{{ s.percentage }}%</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="font-size:0.85rem; color:var(--text-muted);">Keep practicing!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Answer Review -->
+    <div class="section-card">
+        <div class="section-header">📝 Answer Review</div>
+        <div class="section-body">
+            {% for question in questions %}
+            {% set user_ans = user_answers_dict[loop.index0] %}
+            {% set is_correct = (user_ans == question.answer) %}
+            <div class="q-review" id="qr{{ loop.index0 }}">
+                <div class="q-review-header {% if is_correct %}correct{% else %}wrong{% endif %}">
+                    <div class="q-header-left">
+                        <span class="q-num">Q{{ loop.index }}</span>
+                        <span class="q-cat-badge">{{ question.category }}</span>
+                    </div>
+                    <span>{% if is_correct %}✅{% else %}❌{% endif %}</span>
+                </div>
+                <div class="q-review-body">
+                    <div class="q-text">{{ question.question }}</div>
+                    <div class="answer-row">
+                        {% if user_ans %}
+                        <div class="answer-box yours {% if is_correct %}correct-ans{% else %}wrong-ans{% endif %}">
+                            <div class="answer-label">Your Answer</div>
+                            <div class="answer-val">{{ user_ans }}) {{ question.options[user_ans] }}</div>
+                        </div>
+                        {% else %}
+                        <div class="answer-box yours wrong-ans">
+                            <div class="answer-label">Your Answer</div>
+                            <div class="answer-val">— Not answered</div>
+                        </div>
+                        {% endif %}
+                        {% if not is_correct %}
+                        <div class="answer-box correct-box">
+                            <div class="answer-label">Correct Answer</div>
+                            <div class="answer-val">{{ question.answer }}) {{ question.options[question.answer] }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="section-card">
+        <div class="section-header">💡 Recommendations</div>
+        <div class="section-body">
+            <ul class="rec-list">
+                {% for weak in weakness_analysis.weak_areas %}
+                <li>📌 Revisit <strong>{{ weak.category }}</strong> — you scored {{ weak.percentage }}%. Focus on this area!</li>
+                {% endfor %}
+                {% if percentage < 80 %}
+                <li>🔄 Re-take this test after reviewing the topics you got wrong.</li>
+                {% endif %}
+                {% if percentage >= 80 %}
+                <li>🚀 Great score! Try a harder difficulty to challenge yourself further.</li>
+                {% endif %}
+                <li>📖 Use the <a href="/dashboard">Learn Topic</a> feature for AI explanations on weak areas.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="action-row">
+        <a href="/test_yourself" class="btn-action primary">🔁 Take Another Test</a>
+        <a href="/analytics" class="btn-action secondary">📊 View Analytics</a>
+        <a href="/dashboard" class="btn-action secondary">🏠 Dashboard</a>
+    </div>
+
+</div>
+
+<footer>© 2026 TopicTutor. Every mistake is a lesson. ✏️</footer>
+
+<script>
+(function () {
+    // Dark mode
+    const html = document.documentElement;
+    const btn = document.getElementById('themeToggle');
+    const icon = document.getElementById('toggleIcon');
+    const label = document.getElementById('toggleLabel');
+    const saved = localStorage.getItem('theme') || 'light';
+    html.setAttribute('data-theme', saved);
+    update(saved);
+    btn.addEventListener('click', () => {
+        const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        html.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        update(next);
+    });
+    function update(t) {
+        icon.textContent = t === 'dark' ? '☀️' : '🌙';
+        if (label) label.textContent = t === 'dark' ? 'Light Mode' : 'Dark Mode';
+    }
+
+    // Animate q-review cards on scroll
+    const reviews = document.querySelectorAll('.q-review');
+    const obs = new IntersectionObserver((entries) => {
+        entries.forEach((entry, i) => {
+            if (entry.isIntersecting) {
+                setTimeout(() => entry.target.classList.add('visible'), i * 50);
+                obs.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.08 });
+    reviews.forEach(r => obs.observe(r));
+})();
+</script>
+</body>
+</html>

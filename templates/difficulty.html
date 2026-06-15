@@ -1,0 +1,7 @@
+@app.route("/test-yourself")
+def test_yourself():
+    if "user_id" not in session:
+        return redirect("/login")
+
+    topic = request.args.get("topic")
+    return render_template("difficulty.html", topic=topic)

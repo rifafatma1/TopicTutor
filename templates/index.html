@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TopicTutor - Learn Smarter, Not Harder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&family=Patrick+Hand&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}">
+    <style>
+
+        /* ============================================
+           FEATURE CARDS — hover replay animation
+           ============================================ */
+
+        .feature-item {
+            cursor: pointer;
+            transition: box-shadow 0.3s ease, border-color 0.3s ease;
+            overflow: hidden;
+            perspective: 800px;
+        }
+
+        /* Colored left border per card */
+        .feature-item:nth-child(1) { border-left: 4px solid #D2571A; }
+        .feature-item:nth-child(2) { border-left: 4px solid #3A7A3A; }
+        .feature-item:nth-child(3) { border-left: 4px solid #3A7BD5; }
+        .feature-item:nth-child(4) { border-left: 4px solid #9B59B6; }
+
+        .feature-item:nth-child(1) h3 { color: #D2571A; }
+        .feature-item:nth-child(2) h3 { color: #3A7A3A; }
+        .feature-item:nth-child(3) h3 { color: #3A7BD5; }
+        .feature-item:nth-child(4) h3 { color: #9B59B6; }
+
+        [data-theme="dark"] .feature-item:nth-child(1) { border-left-color: #E06830; }
+        [data-theme="dark"] .feature-item:nth-child(2) { border-left-color: #58D68D; }
+        [data-theme="dark"] .feature-item:nth-child(3) { border-left-color: #5DADE2; }
+        [data-theme="dark"] .feature-item:nth-child(4) { border-left-color: #C39BD3; }
+
+        /* Card flip-open keyframe */
+        @keyframes pageFlipOpen {
+            0%   { opacity: 0.3; transform: rotateX(-70deg) translateY(20px); box-shadow: none; }
+            60%  { opacity: 1;   transform: rotateX(6deg)  translateY(-4px); }
+            80%  {               transform: rotateX(-2deg) translateY(2px); }
+            100% { opacity: 1;   transform: rotateX(0deg)  translateY(0); }
+        }
+
+        .feature-item.flipping {
+            animation: pageFlipOpen 0.55s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        }
+
+        /* Emoji icon bounce on hover trigger */
+        @keyframes iconBounce {
+            0%,100% { transform: scale(1) rotate(0deg); }
+            30%     { transform: scale(1.35) rotate(-8deg); }
+            60%     { transform: scale(0.95) rotate(4deg); }
+        }
+        .feature-item.flipping .feature-num {
+            animation: iconBounce 0.6s ease forwards;
+        }
+
+        /* Title — hidden, then typed */
+        .feature-item h3 {
+            min-height: 1.4em;
+            overflow: hidden;
+        }
+
+        /* Pencil cursor after typed text */
+        .pencil-type::after {
+            content: '✏️';
+            font-size: 0.8em;
+            margin-left: 3px;
+            display: inline-block;
+            animation: pencilBlink 0.5s steps(1) infinite;
+        }
+        .pencil-type.done::after {
+            display: none;
+        }
+        @keyframes pencilBlink {
+            0%,100% { opacity: 1; }
+            50%      { opacity: 0; }
+        }
+
+        /* Description fade-slide */
+        .feature-item p {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+        .feature-item.desc-visible p {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hover glow lift */
+        .feature-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+        }
+        .feature-item.flipping:hover {
+            transform: none; /* let animation control during flip */
+        }
+
+        .feature-num {
+            font-size: 1.8rem !important;
+            font-family: 'Patrick Hand', cursive;
+            display: inline-block;
+        }
+
+        /* ============================================
+           STEPS — scroll-in once + hover replay
+           ============================================ */
+
+        .step {
+            opacity: 0;
+            transform: scale(0.75);
+            transition: box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .step.visible {
+            opacity: 1;
+            transform: scale(1);
+            transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.34,1.56,0.64,1);
+        }
+
+        @keyframes stepPop {
+            0%   { transform: scale(0.75); }
+            65%  { transform: scale(1.07); }
+            100% { transform: scale(1); }
+        }
+
+        .step.popping {
+            animation: stepPop 0.45s cubic-bezier(0.34,1.56,0.64,1) forwards;
+        }
+
+        /* Circle draw on step number */
+        .step-number {
+            position: relative;
+        }
+        .step-number::after {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            border: 2.5px solid currentColor;
+            opacity: 0;
+            transform: scale(0.6) rotate(-180deg);
+            transition: none;
+        }
+        .step.popping .step-number::after,
+        .step.visible .step-number::after {
+            animation: circleAppear 0.5s ease 0.2s forwards;
+        }
+        @keyframes circleAppear {
+            0%   { opacity: 0; transform: scale(0.6) rotate(-180deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+
+        .step h3, .step p {
+            transition: opacity 0.3s ease 0.35s, transform 0.3s ease 0.35s;
+        }
+        .step:not(.visible):not(.popping) h3,
+        .step:not(.visible):not(.popping) p {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+
+        /* Arrows */
+        .step-arrow {
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .step-arrow.visible { opacity: 1; }
+
+        /* ============================================
+           SECTION TITLE underline draw
+           ============================================ */
+        .section-title {
+            position: relative;
+            display: inline-block;
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -6px; left: 0;
+            height: 3px;
+            width: 0%;
+            background: #D2571A;
+            border-radius: 2px;
+            transition: width 0.8s cubic-bezier(0.23,1,0.32,1);
+        }
+        .section-title.underline-drawn::after { width: 100%; }
+
+        .features, .about { text-align: center; }
+
+        /* Reduce motion */
+        @media (prefers-reduced-motion: reduce) {
+            .feature-item.flipping,
+            .step.popping,
+            .feature-item .feature-num { animation: none !important; }
+            .feature-item p,
+            .step h3, .step p { transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">📚</span>
+                <span class="logo-text">TopicTutor</span>
+            </div>
+            <div class="nav-right">
+                <div class="nav-links">
+                    <a href="#features" class="nav-link">Features</a>
+                    <a href="#about" class="nav-link">About</a>
+                </div>
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                    <span class="toggle-icon" id="toggleIcon">🌙</span>
+                    <span class="toggle-label" id="toggleLabel">Dark Mode</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="ruled-lines" aria-hidden="true"></div>
+        <div class="hero-content">
+            <div class="text-section">
+                <div class="notebook-tag">✏️ AI-Powered Learning</div>
+                <h1 class="main-title">
+                    <span class="title-line">Master Any Topic</span>
+                    <span class="title-line highlight">With Interactive Learning</span>
+                </h1>
+                <p class="subtitle">
+                    Personalized AI-powered quizzes designed to adapt to your learning pace.
+                    Get instant feedback, track progress, and achieve your goals faster!
+                </p>
+                <div class="cta-buttons">
+                    <a href="/login" class="btn btn-primary">Login to Your Account →</a>
+                    <a href="/register" class="btn btn-secondary">Create Free Account ✨</a>
+                </div>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-number">Track Progress</div>
+                        <div class="stat-label">See Your Growth</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">Instant Feedback</div>
+                        <div class="stat-label">Learn from Mistakes</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">100% Free</div>
+                        <div class="stat-label">Always, No paywalls</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">Quiz Yourself</div>
+                        <div class="stat-label">On Any Topic, Anytime</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="floating-cards">
+            <div class="feature-card card-1">
+                <div class="card-icon">🎯</div>
+                <div class="card-title">AI Quizzes</div>
+            </div>
+            <div class="feature-card card-2">
+                <div class="card-icon">📊</div>
+                <div class="card-title">Analytics</div>
+            </div>
+            <div class="feature-card card-3">
+                <div class="card-icon">⚡</div>
+                <div class="card-title">Real-time</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="features">
+        <h2 class="section-title" data-anim="title">Why Choose TopicTutor?</h2>
+        <div class="features-grid">
+            <div class="feature-item" data-title="Adaptive Learning">
+                <div class="feature-num">🧠</div>
+                <h3></h3>
+                <p>Our AI adjusts difficulty based on your performance, keeping you challenged but not overwhelmed.</p>
+            </div>
+            <div class="feature-item" data-title="Instant Feedback">
+                <div class="feature-num">⚡</div>
+                <h3></h3>
+                <p>Get detailed explanations for every answer, understand your weak areas, and improve faster.</p>
+            </div>
+            <div class="feature-item" data-title="Progress Tracking">
+                <div class="feature-num">📊</div>
+                <h3></h3>
+                <p>Beautiful analytics dashboard to visualize your learning journey and celebrate wins.</p>
+            </div>
+            <div class="feature-item" data-title="1000+ Topics">
+                <div class="feature-num">🌍</div>
+                <h3></h3>
+                <p>From Science to History, Mathematics to Literature - learn anything you want.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="about">
+        <h2 class="section-title" data-anim="title">How It Works</h2>
+        <div class="steps">
+            <div class="step" data-delay="0">
+                <div class="step-number">1</div>
+                <h3>Sign Up</h3>
+                <p>Create your free account in seconds</p>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="step" data-delay="200">
+                <div class="step-number">2</div>
+                <h3>Choose Topic</h3>
+                <p>Pick from 1000+ topics</p>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="step" data-delay="400">
+                <div class="step-number">3</div>
+                <h3>Take Quiz</h3>
+                <p>Answer AI-generated questions</p>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="step" data-delay="600">
+                <div class="step-number">4</div>
+                <h3>Learn & Improve</h3>
+                <p>Track progress and master topics</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>© 2026 TopicTutor. All rights reserved. Built with ❤️ and AI</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='home.js') }}"></script>
+    <script>
+    (function () {
+
+        /* ---- Typewriter ---- */
+        function typewrite(el, text, speed, onDone) {
+            el.innerHTML = '';
+            const span = document.createElement('span');
+            span.className = 'pencil-type';
+            el.appendChild(span);
+            let i = 0;
+            // cancel any running timer stored on element
+            if (el._twTimer) clearTimeout(el._twTimer);
+            function tick() {
+                if (i < text.length) {
+                    span.textContent += text[i++];
+                    el._twTimer = setTimeout(tick, speed);
+                } else {
+                    span.classList.add('done');
+                    if (onDone) onDone();
+                }
+            }
+            tick();
+        }
+
+        /* ---- Trigger card animation (reusable) ---- */
+        function triggerCard(card) {
+            if (card._animating) return; // debounce
+            card._animating = true;
+
+            const h3    = card.querySelector('h3');
+            const title = card.dataset.title || '';
+
+            // Reset
+            card.classList.remove('flipping', 'desc-visible');
+            h3.innerHTML = '';
+
+            // Force reflow so animation restarts
+            void card.offsetWidth;
+
+            card.classList.add('flipping');
+
+            // After flip, typewrite title
+            setTimeout(function () {
+                typewrite(h3, title, 42, function () {
+                    // After typing, reveal description
+                    setTimeout(function () {
+                        card.classList.add('desc-visible');
+                        card._animating = false;
+                    }, 80);
+                });
+            }, 480);
+        }
+
+        /* ---- Trigger step animation (reusable) ---- */
+        function triggerStep(step) {
+            if (step._animating) return;
+            step._animating = true;
+
+            step.classList.remove('popping', 'visible');
+            void step.offsetWidth;
+            step.classList.add('popping', 'visible');
+
+            setTimeout(function () {
+                step._animating = false;
+            }, 700);
+        }
+
+        /* ---- Section title underline ---- */
+        const titleObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('underline-drawn');
+                    titleObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.6 });
+
+        document.querySelectorAll('[data-anim="title"]').forEach(function (el) {
+            titleObserver.observe(el);
+        });
+
+        /* ---- FEATURE CARDS ----
+           • Scroll-in: trigger once when entering viewport
+           • Hover:     re-trigger every time mouse enters            */
+        const cardObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    // initial scroll-in with stagger based on index
+                    const cards = Array.from(document.querySelectorAll('.feature-item'));
+                    const idx   = cards.indexOf(entry.target);
+                    setTimeout(function () {
+                        triggerCard(entry.target);
+                    }, idx * 150);
+                    cardObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.25 });
+
+        document.querySelectorAll('.feature-item').forEach(function (card) {
+            // mark description invisible initially
+            card.classList.remove('desc-visible');
+
+            // scroll trigger
+            cardObserver.observe(card);
+
+            // hover trigger — replays every time
+            card.addEventListener('mouseenter', function () {
+                triggerCard(card);
+            });
+        });
+
+        /* ---- STEPS ----
+           • Scroll-in: staggered pop
+           • Hover:     re-pop every time                             */
+        const stepObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    const delay = parseInt(entry.target.dataset.delay) || 0;
+                    setTimeout(function () {
+                        triggerStep(entry.target);
+                    }, delay);
+                    stepObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.3 });
+
+        document.querySelectorAll('.step').forEach(function (step) {
+            stepObserver.observe(step);
+
+            step.addEventListener('mouseenter', function () {
+                triggerStep(step);
+            });
+        });
+
+        /* ---- ARROWS scroll-in ---- */
+        const arrowObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    setTimeout(function () {
+                        entry.target.classList.add('visible');
+                    }, 300);
+                    arrowObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.step-arrow').forEach(function (el) {
+            arrowObserver.observe(el);
+        });
+
+    })();
+    </script>
+</body>
+</html>
