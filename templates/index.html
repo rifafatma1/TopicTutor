@@ -97,7 +97,7 @@
             box-shadow: 0 12px 32px rgba(0,0,0,0.12);
         }
         .feature-item.flipping:hover {
-            transform: none; /* let animation control during flip */
+            transform: none;
         }
 
         .feature-num {
@@ -259,19 +259,20 @@
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="floating-cards">
-            <div class="feature-card card-1">
-                <div class="card-icon">🎯</div>
-                <div class="card-title">AI Quizzes</div>
-            </div>
-            <div class="feature-card card-2">
-                <div class="card-icon">📊</div>
-                <div class="card-title">Analytics</div>
-            </div>
-            <div class="feature-card card-3">
-                <div class="card-icon">⚡</div>
-                <div class="card-title">Real-time</div>
+            <!-- Floating cards moved INSIDE hero-content so they flow correctly on mobile -->
+            <div class="floating-cards">
+                <div class="feature-card card-1">
+                    <div class="card-icon">🎯</div>
+                    <div class="card-title">AI Quizzes</div>
+                </div>
+                <div class="feature-card card-2">
+                    <div class="card-icon">📊</div>
+                    <div class="card-title">Analytics</div>
+                </div>
+                <div class="feature-card card-3">
+                    <div class="card-icon">⚡</div>
+                    <div class="card-title">Real-time</div>
+                </div>
             </div>
         </div>
     </section>
@@ -346,7 +347,6 @@
             span.className = 'pencil-type';
             el.appendChild(span);
             let i = 0;
-            // cancel any running timer stored on element
             if (el._twTimer) clearTimeout(el._twTimer);
             function tick() {
                 if (i < text.length) {
@@ -362,25 +362,19 @@
 
         /* ---- Trigger card animation (reusable) ---- */
         function triggerCard(card) {
-            if (card._animating) return; // debounce
+            if (card._animating) return;
             card._animating = true;
 
             const h3    = card.querySelector('h3');
             const title = card.dataset.title || '';
 
-            // Reset
             card.classList.remove('flipping', 'desc-visible');
             h3.innerHTML = '';
-
-            // Force reflow so animation restarts
             void card.offsetWidth;
-
             card.classList.add('flipping');
 
-            // After flip, typewrite title
             setTimeout(function () {
                 typewrite(h3, title, 42, function () {
-                    // After typing, reveal description
                     setTimeout(function () {
                         card.classList.add('desc-visible');
                         card._animating = false;
@@ -417,13 +411,10 @@
             titleObserver.observe(el);
         });
 
-        /* ---- FEATURE CARDS ----
-           • Scroll-in: trigger once when entering viewport
-           • Hover:     re-trigger every time mouse enters            */
+        /* ---- FEATURE CARDS ---- */
         const cardObserver = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
                 if (entry.isIntersecting) {
-                    // initial scroll-in with stagger based on index
                     const cards = Array.from(document.querySelectorAll('.feature-item'));
                     const idx   = cards.indexOf(entry.target);
                     setTimeout(function () {
@@ -435,21 +426,14 @@
         }, { threshold: 0.25 });
 
         document.querySelectorAll('.feature-item').forEach(function (card) {
-            // mark description invisible initially
             card.classList.remove('desc-visible');
-
-            // scroll trigger
             cardObserver.observe(card);
-
-            // hover trigger — replays every time
             card.addEventListener('mouseenter', function () {
                 triggerCard(card);
             });
         });
 
-        /* ---- STEPS ----
-           • Scroll-in: staggered pop
-           • Hover:     re-pop every time                             */
+        /* ---- STEPS ---- */
         const stepObserver = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
                 if (entry.isIntersecting) {
@@ -464,7 +448,6 @@
 
         document.querySelectorAll('.step').forEach(function (step) {
             stepObserver.observe(step);
-
             step.addEventListener('mouseenter', function () {
                 triggerStep(step);
             });
