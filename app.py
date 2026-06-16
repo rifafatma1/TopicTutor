@@ -12,6 +12,20 @@ import psycopg2.extras
 load_dotenv()
 
 app = Flask(__name__)
+
+app.secret_key = os.environ.get('SECRET_KEY', 'dev-fallback-key')
+
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+genai.configure(api_key=GEMINI_API_KEY)
+
+def get_db_connection():
+    conn = psycopg2.connect(DATABASE_URL)
+    conn.autocommit = False
+    return conn
+
+
 def init_db():
     conn = get_db_connection()
     cur = conn.cursor()
@@ -51,17 +65,6 @@ def init_db():
     conn.close()
 
 init_db()
-app.secret_key = os.environ.get('SECRET_KEY', 'dev-fallback-key')
-
-DATABASE_URL = os.environ.get("DATABASE_URL")
-
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-genai.configure(api_key=GEMINI_API_KEY)
-
-def get_db_connection():
-    conn = psycopg2.connect(DATABASE_URL)
-    conn.autocommit = False
-    return conn
 
 # ===== GEMINI & PARSING =====
 
